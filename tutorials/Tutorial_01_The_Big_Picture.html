@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tutorial 1 — The Big Picture</title>
+<style>
+  :root{
+    --bg:#f7f6f2; --panel:#ffffff; --ink:#1f2328; --muted:#5f6670; --line:#e3e1da;
+    --accent:#2f6f8f; --accent-soft:#e6f0f4; --warm:#c8553d; --warm-soft:#fbeae5;
+    --ok:#3c7a4d; --ok-soft:#e8f2ea; --side:#1f2a33; --side-ink:#d8dee4; --side-muted:#8a97a3;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%}
+  body{font-family:"Segoe UI",system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.65;font-size:17px}
+  .app{display:flex;min-height:100vh}
+  nav{width:290px;flex:0 0 290px;background:var(--side);color:var(--side-ink);position:sticky;top:0;height:100vh;overflow-y:auto;padding:22px 0 30px}
+  nav .brand{padding:0 22px 18px;border-bottom:1px solid #2e3b46;margin-bottom:10px}
+  nav .brand .series{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--side-muted)}
+  nav .brand h1{font-size:20px;margin:4px 0 0;color:#fff;font-weight:600}
+  nav .progress{margin:12px 22px 6px;height:5px;background:#2e3b46;border-radius:3px;overflow:hidden}
+  nav .progress div{height:100%;background:#7fb7cf;width:0;transition:width .3s}
+  nav .ptext{margin:0 22px 10px;font-size:12px;color:var(--side-muted)}
+  nav button.tab{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;background:none;border:0;color:var(--side-ink);padding:10px 22px;font:inherit;font-size:15px;line-height:1.35;cursor:pointer;border-left:3px solid transparent}
+  nav button.tab:hover{background:#26333d}
+  nav button.tab.active{background:#2a3944;border-left-color:#7fb7cf;color:#fff}
+  nav .num{flex:0 0 24px;height:24px;border-radius:50%;background:#2e3b46;color:var(--side-muted);font-size:12px;display:grid;place-items:center;margin-top:1px}
+  nav button.tab.active .num{background:#7fb7cf;color:#10202a}
+  nav button.tab.done .num{background:#3c7a4d;color:#fff}
+  main{flex:1;min-width:0;padding:48px 56px 80px}
+  section{display:none;max-width:780px;margin:0 auto}
+  section.active{display:block;animation:fade .25s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+  .kicker{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);font-weight:600}
+  h2{font-size:32px;line-height:1.2;margin:6px 0 18px}
+  h3{font-size:20px;margin:30px 0 8px}
+  p{margin:0 0 14px}
+  .lead{font-size:19px;color:#333a42}
+  .box{border-radius:10px;padding:16px 20px;margin:20px 0;border:1px solid var(--line);background:var(--panel)}
+  .box.key{background:var(--accent-soft);border-color:#c9dde6}
+  .box.warn{background:var(--warm-soft);border-color:#f0cfc6}
+  .box.ok{background:var(--ok-soft);border-color:#cfe3d4}
+  .box .label{font-size:12px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;margin-bottom:4px}
+  .box.key .label{color:var(--accent)} .box.warn .label{color:var(--warm)} .box.ok .label{color:var(--ok)}
+  .big-q{font-size:24px;line-height:1.4;font-weight:600;text-align:center;padding:26px 24px;background:var(--panel);border:1px solid var(--line);border-radius:12px;margin:24px 0}
+  table{border-collapse:collapse;width:100%;margin:14px 0;font-size:15.5px;background:var(--panel)}
+  th,td{border:1px solid var(--line);padding:9px 12px;text-align:left;vertical-align:top}
+  th{background:#f0eee8;font-weight:600}
+  .figure{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px;margin:20px 0}
+  .figure .cap{font-size:14px;color:var(--muted);margin-top:8px}
+  svg{max-width:100%;height:auto;display:block}
+  details{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 16px;margin:10px 0}
+  details summary{cursor:pointer;font-weight:600}
+  details[open] summary{margin-bottom:8px}
+  .navbtns{display:flex;justify-content:space-between;margin-top:42px;padding-top:20px;border-top:1px solid var(--line)}
+  .navbtns button{font:inherit;font-size:15px;border:1px solid var(--line);background:var(--panel);padding:10px 18px;border-radius:8px;cursor:pointer}
+  .navbtns button.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+  .navbtns button:disabled{opacity:.35;cursor:default}
+  .people{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0 4px}
+  .person{border:2px solid var(--line);background:var(--panel);border-radius:10px;padding:8px 12px;cursor:pointer;font:inherit;font-size:15px;min-width:120px;text-align:left}
+  .person.sel{border-color:var(--accent);background:var(--accent-soft)}
+  .person small{display:block;color:var(--muted);font-size:12.5px}
+  .readout{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+  .meter{background:#f3f2ee;border-radius:8px;padding:10px 12px}
+  .meter .t{font-size:13px;color:var(--muted)}
+  .meter .bar{height:10px;background:#e2e0da;border-radius:5px;overflow:hidden;margin:6px 0 2px}
+  .meter .bar div{height:100%;transition:width .3s}
+  .meter .v{font-weight:600}
+  ul,ol{padding-left:22px;margin:0 0 14px} li{margin:4px 0}
+  .muted{color:var(--muted)}
+  .pill{display:inline-block;font-size:12.5px;padding:2px 9px;border-radius:20px;background:#eceae4;color:#444;margin-right:4px}
+  textarea{width:100%;min-height:80px;font:inherit;font-size:15px;padding:10px;border:1px solid var(--line);border-radius:8px;background:#fff}
+  @media (max-width:820px){.app{flex-direction:column} nav{width:100%;flex:none;height:auto;position:relative} main{padding:28px 20px 60px}}
+</style>
+</head>
+<body>
+<div class="app">
+<nav aria-label="Lessons">
+  <div class="brand">
+    <div class="series">fMRI × Personality · Tutorial 1</div>
+    <h1>The Big Picture</h1>
+  </div>
+  <div class="progress"><div id="pbar"></div></div>
+  <div class="ptext" id="ptext"></div>
+  <div id="tabs"></div>
+</nav>
+
+<main id="main">
+
+<!-- 1 -->
+<section data-title="Welcome">
+  <div class="kicker">Lesson 1</div>
+  <h2>Welcome. Start here.</h2>
+  <p class="lead">This tutorial has no code and no maths. Its only job is to help you understand <em>what problem we are trying to solve</em> and <em>why it is interesting</em>.</p>
+  <p>Before you learn any tools, you need a clear picture in your head of the question. Once that picture is clear, every later step (loading brain data, building matrices, running statistics) will make sense, because you'll know <em>why</em> you're doing it.</p>
+  <h3>How to use this page</h3>
+  <ul>
+    <li>The lessons are on the left. Go through them <strong>in order</strong>, one at a time.</li>
+    <li>Each lesson is short. Read it slowly. If something isn't clear, stop and write down your question.</li>
+    <li>Grey boxes with a ▸ arrow hide answers. Try to answer in your head first, then click.</li>
+    <li>You can also use the <strong>← / →</strong> arrow keys to move between lessons.</li>
+  </ul>
+  <div class="box key"><div class="label">The promise of this series</div>We'll go slowly. Each tutorial builds on the one before. We'll refine each one together before moving on, so nothing is skipped and nothing is assumed.</div>
+  <p class="muted">Time needed: about 30–40 minutes.</p>
+</section>
+
+<!-- 2 -->
+<section data-title="The question">
+  <div class="kicker">Lesson 2</div>
+  <h2>The question, in one sentence</h2>
+  <p>Everything in this project comes back to one question:</p>
+  <div class="big-q">Do people with similar personalities<br>have similar brain responses<br>when they watch the same movie?</div>
+  <p>Let's unpack it slowly. There are three ingredients:</p>
+  <div class="figure">
+    <svg viewBox="0 0 720 190" role="img" aria-label="Three ingredients: personality, movie, brain">
+      <g text-anchor="middle" font-size="14">
+        <!-- personality -->
+        <rect x="20" y="20" width="190" height="130" rx="14" fill="#fbeae5" stroke="#e3b3a6"/>
+        <circle cx="115" cy="62" r="18" fill="#c8553d"/><path d="M80 112 C 85 86, 145 86, 150 112 Z" fill="#c8553d"/>
+        <g font-size="11" fill="#fff" font-weight="700"><circle cx="160" cy="52" r="11" fill="#e07b5f"/><text x="160" y="56">O</text><circle cx="172" cy="78" r="11" fill="#e07b5f"/><text x="172" y="82">C</text><circle cx="58" cy="52" r="11" fill="#e07b5f"/><text x="58" y="56">E</text><circle cx="48" cy="78" r="11" fill="#e07b5f"/><text x="48" y="82">A</text><circle cx="60" cy="104" r="11" fill="#e07b5f"/><text x="60" y="108">N</text></g>
+        <text x="115" y="140" font-weight="600">Personality</text>
+        <!-- movie -->
+        <rect x="265" y="20" width="190" height="130" rx="14" fill="#f3f1ea" stroke="#d6d2c6"/>
+        <rect x="300" y="45" width="120" height="70" rx="6" fill="#2b2b2b"/>
+        <g fill="#f3f1ea"><rect x="306" y="49" width="8" height="6"/><rect x="322" y="49" width="8" height="6"/><rect x="338" y="49" width="8" height="6"/><rect x="354" y="49" width="8" height="6"/><rect x="370" y="49" width="8" height="6"/><rect x="386" y="49" width="8" height="6"/><rect x="402" y="49" width="8" height="6"/>
+          <rect x="306" y="105" width="8" height="6"/><rect x="322" y="105" width="8" height="6"/><rect x="338" y="105" width="8" height="6"/><rect x="354" y="105" width="8" height="6"/><rect x="370" y="105" width="8" height="6"/><rect x="386" y="105" width="8" height="6"/><rect x="402" y="105" width="8" height="6"/></g>
+        <path d="M350 68 L375 80 L350 92 Z" fill="#f3f1ea"/>
+        <text x="360" y="140" font-weight="600">The same movie</text>
+        <!-- brain -->
+        <rect x="510" y="20" width="190" height="130" rx="14" fill="#e6f0f4" stroke="#a9c8d6"/>
+        <path d="M560 85 C 555 50, 600 38, 615 52 C 635 36, 670 52, 662 80 C 675 100, 650 120, 630 112 C 615 125, 585 122, 580 108 C 560 110, 552 95, 560 85 Z" fill="#cfe1ea" stroke="#2f6f8f" stroke-width="2"/>
+        <polyline points="575,90 590,80 600,96 612,70 625,92 638,78 650,88" fill="none" stroke="#2f6f8f" stroke-width="2.5"/>
+        <text x="605" y="140" font-weight="600">Brain responses</text>
+      </g>
+      <g stroke="#9aa1a8" stroke-width="2" fill="none"><line x1="212" y1="85" x2="262" y2="85" stroke-dasharray="5 4"/><line x1="457" y1="85" x2="507" y2="85" stroke-dasharray="5 4"/></g>
+      <text x="360" y="178" text-anchor="middle" font-size="13" fill="#666">Does the left box help predict how the right box reacts to the middle box?</text>
+    </svg>
+  </div>
+  <table>
+    <tr><th>Ingredient</th><th>In everyday words</th></tr>
+    <tr><td><strong>Personality</strong></td><td>The stable way a person tends to think, feel and behave. For example, being curious, or being a worrier.</td></tr>
+    <tr><td><strong>Brain responses</strong></td><td>How activity in different parts of someone's brain goes up and down over time while they experience something.</td></tr>
+    <tr><td><strong>The same movie</strong></td><td>Everyone sees and hears exactly the same thing, so we can fairly compare their brains.</td></tr>
+  </table>
+  <h3>An everyday version</h3>
+  <p>Think of two friends watching a horror film together. One is anxious by nature, the other is laid-back. They see exactly the same scenes, yet they <em>experience</em> the film very differently. One tenses up at every creak, the other is bored.</p>
+  <div class="figure">
+    <svg viewBox="0 0 700 200" role="img" aria-label="Two viewers react differently to the same scenes">
+      <g font-size="12" fill="#666" text-anchor="middle">
+        <rect x="110" y="6" width="560" height="22" rx="4" fill="#2b2b2b"/>
+        <text x="180" y="21" fill="#eee">calm scene</text><text x="330" y="21" fill="#eee">creaky door</text><text x="470" y="21" fill="#eee">jump scare</text><text x="610" y="21" fill="#eee">calm again</text>
+      </g>
+      <text x="10" y="78" font-size="14" font-weight="600" fill="#c8553d">Anxious</text><text x="10" y="94" font-size="12" fill="#888">friend</text>
+      <polyline fill="none" stroke="#c8553d" stroke-width="3" points="110,90 160,88 210,86 260,80 300,62 340,50 380,58 420,52 450,40 470,36 500,44 540,58 580,72 620,80 670,84"/>
+      <text x="10" y="158" font-size="14" font-weight="600" fill="#2f6f8f">Laid-back</text><text x="10" y="174" font-size="12" fill="#888">friend</text>
+      <polyline fill="none" stroke="#2f6f8f" stroke-width="3" points="110,165 160,164 210,165 260,163 300,160 340,158 380,160 420,158 450,150 470,140 500,150 540,158 580,162 620,164 670,165"/>
+      <line x1="110" y1="190" x2="670" y2="190" stroke="#aaa"/><text x="390" y="200" font-size="11" fill="#888" text-anchor="middle">time →</text>
+    </svg>
+    <div class="cap">A made-up sketch of "how tense each friend feels" during the same scenes. Same film, different reactions.</div>
+  </div>
+  <p>If personality shapes how we experience things, then their brains might respond differently too. And two anxious friends might respond <em>more alike</em> than an anxious friend and a laid-back one.</p>
+  <div class="box key"><div class="label">Hold on to this</div>The question is about <strong>pairs of people</strong>: are similar people similar in the brain? This "pairs" idea is the heart of the whole project, and Lesson 7 is devoted to it.</div>
+</section>
+
+<!-- 3 -->
+<section data-title="Why it matters">
+  <div class="kicker">Lesson 3</div>
+  <h2>Why would anyone care?</h2>
+  <p>It's fair to ask why this is worth studying. Here are three reasons, from most general to most practical.</p>
+  <div class="figure">
+    <svg viewBox="0 0 700 150" role="img" aria-label="Average versus individual">
+      <g font-size="13" text-anchor="middle">
+        <text x="170" y="18" font-weight="600">Typical brain research</text>
+        <g stroke-width="1.5" fill="none" opacity=".35">
+          <polyline stroke="#888" points="40,90 80,70 120,85 160,55 200,75 240,60 300,80"/>
+          <polyline stroke="#888" points="40,80 80,85 120,70 160,65 200,90 240,70 300,72"/>
+          <polyline stroke="#888" points="40,100 80,75 120,95 160,60 200,70 240,85 300,88"/>
+        </g>
+        <polyline fill="none" stroke="#1f2328" stroke-width="3.5" points="40,90 80,77 120,83 160,60 200,78 240,72 300,80"/>
+        <text x="170" y="130" fill="#555">average everyone → "the" brain response</text>
+        <line x1="350" y1="25" x2="350" y2="135" stroke="#ddd"/>
+        <text x="530" y="18" font-weight="600">This project</text>
+        <polyline fill="none" stroke="#c8553d" stroke-width="2.5" points="400,90 440,70 480,85 520,55 560,75 600,60 660,80"/>
+        <polyline fill="none" stroke="#2f6f8f" stroke-width="2.5" points="400,80 440,95 480,70 520,85 560,95 600,70 660,72"/>
+        <polyline fill="none" stroke="#3c7a4d" stroke-width="2.5" points="400,100 440,75 480,95 520,60 560,70 600,85 660,98"/>
+        <text x="530" y="130" fill="#555">keep each person → study the differences</text>
+      </g>
+    </svg>
+  </div>
+  <h3>1. Understanding what personality <em>is</em></h3>
+  <p>We describe personality with words like "curious" or "anxious", but those are descriptions of behaviour. Where do they come from? If curious people's brains process a story differently, that's a clue about the biology behind the word.</p>
+  <h3>2. Understanding individual differences</h3>
+  <p>A lot of brain research averages over many people to find what's <em>common</em> to everyone. That's useful, but it throws away what makes each of us unique. This project does the opposite: it studies the <em>differences</em> between people.</p>
+  <h3>3. Better tools in the long run</h3>
+  <p>If brain responses reliably carry information about a person's traits, that could one day help in areas like mental health, where traits such as high Neuroticism (a tendency toward worry and stress) are linked to a higher risk of anxiety and depression.</p>
+  <div class="box warn"><div class="label">A realistic note</div>Personality–brain links are usually <strong>small</strong>. Nobody expects to "read" a personality from a brain scan. The goal is to find out whether <em>any</em> reliable link exists, and where in the brain. Keep your expectations modest. That's normal in this field, not a sign that something is wrong.</div>
+</section>
+
+<!-- 4 -->
+<section data-title="Measuring personality">
+  <div class="kicker">Lesson 4</div>
+  <h2>How do you measure a personality?</h2>
+  <p>Psychologists have studied this for about a century. The most widely used framework is called the <strong>Big Five</strong>. It says much of personality can be described by where you fall on five broad scales:</p>
+  <table>
+    <tr><th>Trait</th><th>Someone high on it tends to be…</th><th>Someone low on it tends to be…</th></tr>
+    <tr><td><strong>O</strong>penness</td><td>curious, imaginative, into art and new ideas</td><td>practical, prefers the familiar</td></tr>
+    <tr><td><strong>C</strong>onscientiousness</td><td>organised, careful, reliable</td><td>spontaneous, flexible, less tidy</td></tr>
+    <tr><td><strong>E</strong>xtraversion</td><td>outgoing, energetic, talkative</td><td>quiet, reserved, enjoys solitude</td></tr>
+    <tr><td><strong>A</strong>greeableness</td><td>warm, cooperative, trusting</td><td>competitive, sceptical, blunt</td></tr>
+    <tr><td><strong>N</strong>euroticism</td><td>prone to worry, stress, low moods</td><td>calm, emotionally steady</td></tr>
+  </table>
+  <p>A handy memory trick: the first letters spell <strong>OCEAN</strong>.</p>
+  <h3>How the scores are collected</h3>
+  <p>In our dataset, each person filled in a questionnaire called the <strong>NEO-FFI</strong>: 60 statements like <em>"I often feel tense and jittery"</em>, each rated from "strongly disagree" to "strongly agree". 12 statements belong to each trait, so each person ends up with <strong>five numbers</strong>, one per trait (each from 0 to 48).</p>
+  <div class="figure">
+    <svg viewBox="0 0 700 260" role="img" aria-label="Two example personality profiles on five sliding scales">
+      <g font-size="13">
+        <circle cx="430" cy="14" r="7" fill="#c8553d"/><text x="442" y="18">Person A</text>
+        <circle cx="530" cy="14" r="7" fill="#2f6f8f"/><text x="542" y="18">Person B</text>
+      </g>
+      <g font-size="14">
+        <text x="10" y="58" font-weight="600">Openness</text>
+        <text x="10" y="103" font-weight="600">Conscientiousness</text>
+        <text x="10" y="148" font-weight="600">Extraversion</text>
+        <text x="10" y="193" font-weight="600">Agreeableness</text>
+        <text x="10" y="238" font-weight="600">Neuroticism</text>
+      </g>
+      <g stroke="#d9d6cd" stroke-width="8" stroke-linecap="round">
+        <line x1="170" y1="53" x2="680" y2="53"/><line x1="170" y1="98" x2="680" y2="98"/><line x1="170" y1="143" x2="680" y2="143"/><line x1="170" y1="188" x2="680" y2="188"/><line x1="170" y1="233" x2="680" y2="233"/>
+      </g>
+      <!-- scale 0..48 -> 170..680 ; A: O40 C30 E36 A33 N12 ; B: O22 C38 E20 A35 N28 -->
+      <g stroke="#fff" stroke-width="2">
+        <circle cx="595" cy="53" r="10" fill="#c8553d"/><circle cx="404" cy="53" r="10" fill="#2f6f8f"/>
+        <circle cx="489" cy="98" r="10" fill="#c8553d"/><circle cx="574" cy="98" r="10" fill="#2f6f8f"/>
+        <circle cx="552" cy="143" r="10" fill="#c8553d"/><circle cx="382" cy="143" r="10" fill="#2f6f8f"/>
+        <circle cx="521" cy="188" r="10" fill="#c8553d"/><circle cx="542" cy="188" r="10" fill="#2f6f8f"/>
+        <circle cx="297" cy="233" r="10" fill="#c8553d"/><circle cx="468" cy="233" r="10" fill="#2f6f8f"/>
+      </g>
+      <g font-size="11" fill="#888" text-anchor="middle"><text x="170" y="252">0</text><text x="425" y="252">24</text><text x="680" y="252">48</text></g>
+    </svg>
+    <div class="cap">Each person is five dots on five sliding scales (made-up example). A and B are very alike on Agreeableness, but far apart on Openness.</div>
+  </div>
+  <div class="box key"><div class="label">Important idea</div>None of the traits is "good" or "bad". They're not categories either: you're not "an extravert" or "an introvert". Each trait is a <strong>sliding scale</strong>, and most people sit somewhere in the middle.</div>
+  <details><summary>Quick check: if two people both score 40 on Openness, what does that tell us?</summary>That they're similar <em>on that one trait</em>: both fairly curious and open to new ideas. It tells us nothing about their other four traits. They could be very different on Extraversion, for example.</details>
+</section>
+
+<!-- 5 -->
+<section data-title="Measuring the brain">
+  <div class="kicker">Lesson 5</div>
+  <h2>How do you measure a brain "response"?</h2>
+  <p>We use <strong>fMRI</strong>: <em>functional Magnetic Resonance Imaging</em>. Here's the key idea, kept simple:</p>
+  <ol>
+    <li>When a part of your brain becomes more active, it uses more energy.</li>
+    <li>Your body responds by sending more oxygen-rich blood to that area.</li>
+    <li>Oxygen-rich and oxygen-poor blood behave slightly differently in a strong magnetic field. The MRI scanner can detect that difference.</li>
+  </ol>
+  <p>So fMRI doesn't measure brain cells firing directly. It measures <strong>blood flow that follows activity</strong>. This signal is called the <strong>BOLD signal</strong> (Blood-Oxygen-Level-Dependent).</p>
+  <div class="figure">
+    <svg viewBox="0 0 700 210" role="img" aria-label="Brain divided into small locations, each with a signal over time">
+      <defs><clipPath id="br"><ellipse cx="140" cy="105" rx="110" ry="85"/></clipPath></defs>
+      <ellipse cx="140" cy="105" rx="110" ry="85" fill="#eef3f6" stroke="#9fb6c3" stroke-width="2"/>
+      <g clip-path="url(#br)" stroke="#c7d6de" stroke-width="1">
+        <line x1="30" y1="45" x2="250" y2="45"/><line x1="30" y1="75" x2="250" y2="75"/><line x1="30" y1="105" x2="250" y2="105"/><line x1="30" y1="135" x2="250" y2="135"/><line x1="30" y1="165" x2="250" y2="165"/>
+        <line x1="60" y1="20" x2="60" y2="190"/><line x1="90" y1="20" x2="90" y2="190"/><line x1="120" y1="20" x2="120" y2="190"/><line x1="150" y1="20" x2="150" y2="190"/><line x1="180" y1="20" x2="180" y2="190"/><line x1="210" y1="20" x2="210" y2="190"/><line x1="240" y1="20" x2="240" y2="190"/>
+      </g>
+      <rect x="121" y="76" width="29" height="29" fill="#c8553d" opacity=".85"/>
+      <rect x="181" y="136" width="29" height="29" fill="#2f6f8f" opacity=".85"/>
+      <path d="M150 90 C 230 60, 280 55, 330 60" fill="none" stroke="#c8553d" stroke-width="1.5" stroke-dasharray="4 3"/>
+      <path d="M210 150 C 260 160, 290 150, 330 150" fill="none" stroke="#2f6f8f" stroke-width="1.5" stroke-dasharray="4 3"/>
+      <polyline fill="none" stroke="#c8553d" stroke-width="2.5" points="340,60 360,48 380,70 400,40 420,62 440,75 460,45 480,52 500,80 520,58 540,44 560,66 580,50 600,72 620,55 640,63 660,45 680,58"/>
+      <polyline fill="none" stroke="#2f6f8f" stroke-width="2.5" points="340,150 360,160 380,142 400,155 420,170 440,148 460,152 480,138 500,158 520,166 540,145 560,150 580,162 600,140 620,155 640,168 660,150 680,146"/>
+      <line x1="340" y1="195" x2="680" y2="195" stroke="#888" stroke-width="1"/>
+      <text x="510" y="208" font-size="12" fill="#666" text-anchor="middle">time (one measurement per second) →</text>
+      <text x="140" y="205" font-size="12" fill="#666" text-anchor="middle">brain split into tiny locations</text>
+    </svg>
+    <div class="cap">The scanner divides the brain into tens of thousands of tiny locations. For each one, it records a value about once per second. So every location gets its own wiggly line over time, called a <strong>time series</strong>.</div>
+  </div>
+  <h3>What one scan gives you</h3>
+  <p>In our data, each person's brain is split into <strong>about 91,000 locations</strong>, and the scanner takes a snapshot <strong>every second</strong> for roughly <strong>an hour</strong> of movie. That's a huge table: 91,000 locations × about 3,600 seconds.</p>
+  <div class="figure">
+    <svg viewBox="0 0 700 220" role="img" aria-label="One person's data as a big table">
+      <defs><linearGradient id="gr" x1="0" x2="1"><stop offset="0" stop-color="#2f6f8f"/><stop offset=".5" stop-color="#f4f1ea"/><stop offset="1" stop-color="#c8553d"/></linearGradient></defs>
+      <g id="heat"></g>
+      <rect x="120" y="20" width="460" height="160" fill="none" stroke="#666"/>
+      <text x="350" y="200" text-anchor="middle" font-size="13" fill="#555">≈ 3,600 seconds of movie →</text>
+      <text x="105" y="100" text-anchor="middle" font-size="13" fill="#555" transform="rotate(-90 105 100)">≈ 91,000 brain locations</text>
+      <text x="600" y="60" font-size="12" fill="#555">each row =</text><text x="600" y="76" font-size="12" fill="#555">one location's</text><text x="600" y="92" font-size="12" fill="#555">wiggly line,</text><text x="600" y="108" font-size="12" fill="#555">drawn as colour</text>
+      <rect x="600" y="125" width="80" height="10" fill="url(#gr)"/><text x="600" y="150" font-size="11" fill="#777">low</text><text x="680" y="150" font-size="11" fill="#777" text-anchor="end">high</text>
+    </svg>
+    <div class="cap">One person's movie data, pictured as a table: rows are brain locations, columns are seconds, colour is the signal. (Shown much smaller than the real thing.) <strong>We have one of these for each of the 145 people.</strong></div>
+  </div>
+  <div class="box warn"><div class="label">Two things to remember about fMRI</div>
+    <ol style="margin:4px 0 0">
+      <li><strong>It's slow.</strong> Blood flow lags behind brain activity by about 4–6 seconds. fMRI sees the "echo" of activity, not the instant.</li>
+      <li><strong>It's noisy.</strong> Breathing, heartbeat and tiny head movements all leak into the signal. A big part of fMRI work is dealing with this noise.</li>
+    </ol>
+  </div>
+</section>
+
+<!-- 6 -->
+<section data-title="Why movies?">
+  <div class="kicker">Lesson 6</div>
+  <h2>Why have people watch movies?</h2>
+  <p>You could scan people lying still doing nothing ("resting state"), or doing a simple task like pressing a button when they see a face. Why movies?</p>
+  <h3>Reason 1: Everyone gets the same input</h3>
+  <p>This is the crucial one. If two people see and hear exactly the same thing, second by second, then <strong>any difference in their brain responses must come from them</strong>: their attention, their feelings, their interpretation… and maybe their personality.</p>
+  <div class="figure">
+    <svg viewBox="0 0 700 230" role="img" aria-label="Same movie goes into three people, producing a shared part and individual parts">
+      <defs><marker id="ar2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#9aa1a8"/></marker></defs>
+      <rect x="10" y="85" width="110" height="60" rx="6" fill="#2b2b2b"/><path d="M55 102 L78 115 L55 128 Z" fill="#eee"/>
+      <text x="65" y="165" text-anchor="middle" font-size="13" font-weight="600">one movie</text>
+      <g stroke="#9aa1a8" stroke-width="1.8" fill="none" marker-end="url(#ar2)"><path d="M122 110 C 160 100, 170 45, 205 42"/><path d="M122 115 L 205 115"/><path d="M122 120 C 160 130, 170 185, 205 188"/></g>
+      <g font-size="13" font-weight="600">
+        <circle cx="225" cy="42" r="14" fill="#c8553d"/><text x="248" y="47">Ana</text>
+        <circle cx="225" cy="115" r="14" fill="#3c7a4d"/><text x="248" y="120">Ben</text>
+        <circle cx="225" cy="188" r="14" fill="#2f6f8f"/><text x="248" y="193">Cara</text>
+      </g>
+      <g fill="none" stroke-width="2.5">
+        <polyline stroke="#c8553d" points="300,45 330,32 360,50 390,25 420,44 450,30 480,52 510,40 540,28 570,46 600,34 630,48 660,38"/>
+        <polyline stroke="#3c7a4d" points="300,118 330,108 360,124 390,100 420,112 450,110 480,128 510,110 540,104 570,124 600,104 630,122 660,116"/>
+        <polyline stroke="#2f6f8f" points="300,190 330,180 360,195 390,172 420,192 450,178 480,198 510,186 540,170 570,190 600,182 630,196 660,182"/>
+      </g>
+      <text x="480" y="222" text-anchor="middle" font-size="12" fill="#666">Similar overall shape = the movie's effect · small differences = the person</text>
+    </svg>
+  </div>
+  <div class="box key"><div class="label">The logic</div>Same input → different responses → the difference reveals something about the person.</div>
+  <h3>Reason 2: Movies are rich and natural</h3>
+  <p>A movie has faces, voices, emotions, stories, surprises and social situations, much like real life. That gives personality more chances to "show up" than pressing a button does.</p>
+  <h3>Reason 3: Movies keep people engaged</h3>
+  <p>People stay awake and attentive during movies, which gives cleaner data than staring at a dot.</p>
+  <h3>A simple analogy</h3>
+  <p>Picture 145 people at a concert, each wearing a heart-rate monitor. When the music builds, <em>everyone's</em> heart rate rises a little. That's the shared response to the music. But some people react more strongly to the sad songs and others to the loud ones. Those individual differences are what we're after.</p>
+  <details><summary>Quick check: why wouldn't it work if each person watched a <em>different</em> movie?</summary>Because then we couldn't tell whether two brains responded differently because the <em>people</em> differ or because the <em>movies</em> differ. Keeping the movie identical removes that confusion.</details>
+</section>
+
+<!-- 7 -->
+<section data-title="The key idea: pairs">
+  <div class="kicker">Lesson 7 · the most important lesson</div>
+  <h2>The key idea: compare <em>pairs</em> of people</h2>
+  <p>Here's the clever trick behind the whole project. We don't ask "does a high Openness score cause more brain activity?" Instead we ask:</p>
+  <div class="big-q" style="font-size:21px">For any two people: if they're alike in personality,<br>are they also alike in their brain responses?</div>
+  <p>Let's try it with a <strong>made-up example of four people</strong>. Below, each person's Openness score is shown, along with a pretend brain signal from one brain area while they watch the movie.</p>
+  <div class="figure">
+    <strong>Click any two people to compare them.</strong>
+    <div class="people" id="people"></div>
+    <svg id="sig" viewBox="0 0 700 230" aria-label="Pretend brain signals"></svg>
+    <div class="readout">
+      <div class="meter"><div class="t">How alike in personality (Openness)</div><div class="bar"><div id="m1" style="background:#c8553d;width:0"></div></div><div class="v" id="v1">pick two people</div></div>
+      <div class="meter"><div class="t">How alike in brain signal</div><div class="bar"><div id="m2" style="background:#2f6f8f;width:0"></div></div><div class="v" id="v2">pick two people</div></div>
+    </div>
+    <div class="cap">This is a made-up illustration, built so the pattern is easy to see. Real data is much, much noisier.</div>
+  </div>
+  <p>Try a few pairs: Ana & Ben, then Ana & Dev. Notice that the two "open" people (Ana and Ben) have signals that move together more, and the same goes for the two less-open people (Cara and Dev). When you compare across groups, the signals agree less.</p>
+  <h3>Doing this for every pair</h3>
+  <p>With 4 people there are 6 possible pairs. For each pair we write down two numbers: <em>how alike in personality</em> and <em>how alike in brain</em>. Then we ask: <strong>do these two numbers go up and down together across all pairs?</strong> If yes, personality and brain responses are linked.</p>
+  <div class="figure">
+    <svg id="pairplot" viewBox="0 0 700 300" role="img" aria-label="Six pairs plotted: personality similarity versus brain similarity"></svg>
+    <div class="cap">Each dot is <strong>one pair</strong> from the demo above (calculated live). Pairs further right are more alike in personality; pairs higher up are more alike in the brain. In this made-up example, the dots rise from left to right: personality-alike pairs are also brain-alike. <strong>That upward trend is exactly what we look for in the real data.</strong></div>
+  </div>
+  <p>Our real data has 145 people, which gives <strong>10,440 pairs</strong>. Same idea, just bigger.</p>
+  <div class="box key"><div class="label">Why pairs are a smart choice</div>Brains differ in thousands of ways, and we don't know <em>in advance</em> which way personality might show up. Comparing similarity sidesteps this. We don't need to know <em>what</em> is different, only <em>how much</em> two people differ. This approach has a name: <strong>Inter-Subject Representational Similarity Analysis (IS-RSA)</strong>. You don't need to memorise it yet.</div>
+</section>
+
+<!-- 8 -->
+<section data-title="The whole plan">
+  <div class="kicker">Lesson 8</div>
+  <h2>The whole plan, in four steps</h2>
+  <p>Here's the full analysis as a picture. We'll spend a separate tutorial on each box later, so for now just get the overall flow.</p>
+  <div class="figure">
+    <svg viewBox="0 0 720 300" role="img" aria-label="Analysis flow diagram">
+      <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#7a838c"/></marker></defs>
+      <g font-size="13" text-anchor="middle">
+        <rect x="10" y="20" width="160" height="70" rx="10" fill="#fbeae5" stroke="#e3b3a6"/>
+        <text x="90" y="48" font-weight="600">Questionnaires</text><text x="90" y="68" fill="#555">5 trait scores / person</text>
+        <rect x="10" y="190" width="160" height="70" rx="10" fill="#e6f0f4" stroke="#a9c8d6"/>
+        <text x="90" y="218" font-weight="600">fMRI during movie</text><text x="90" y="238" fill="#555">brain signals / person</text>
+        <rect x="250" y="20" width="180" height="70" rx="10" fill="#fff" stroke="#c8553d" stroke-width="1.5"/>
+        <text x="340" y="48" font-weight="600">Personality similarity</text><text x="340" y="68" fill="#555">how alike is each pair?</text>
+        <rect x="250" y="190" width="180" height="70" rx="10" fill="#fff" stroke="#2f6f8f" stroke-width="1.5"/>
+        <text x="340" y="218" font-weight="600">Brain similarity</text><text x="340" y="238" fill="#555">how alike is each pair?</text>
+        <rect x="510" y="105" width="190" height="70" rx="10" fill="#e8f2ea" stroke="#9fc6a9"/>
+        <text x="605" y="133" font-weight="600">Compare the two</text><text x="605" y="153" fill="#555">do they go together?</text>
+        <text x="90" y="12" fill="#888" font-size="11">STEP 1</text><text x="340" y="12" fill="#888" font-size="11">STEP 2 &amp; 3</text><text x="605" y="97" fill="#888" font-size="11">STEP 4</text>
+      </g>
+      <g stroke="#7a838c" stroke-width="1.6" fill="none" marker-end="url(#ar)">
+        <line x1="172" y1="55" x2="246" y2="55"/><line x1="172" y1="225" x2="246" y2="225"/>
+        <path d="M432 55 C 480 55, 470 125, 506 132"/><path d="M432 225 C 480 225, 470 155, 506 148"/>
+      </g>
+    </svg>
+  </div>
+  <ol>
+    <li><strong>Collect data.</strong> Personality questionnaires, and fMRI scans while watching movies. (Already done for us by the Human Connectome Project; see the next lesson.)</li>
+    <li><strong>Personality similarity.</strong> For every pair of people, how close are their trait scores?</li>
+    <li><strong>Brain similarity.</strong> For every pair of people, how much do their brain signals move together during the movie?</li>
+    <li><strong>Compare.</strong> Are the pairs that are alike in personality also the pairs that are alike in the brain? And could that happen just by luck?</li>
+  </ol>
+  <h3>One extra twist: brain regions</h3>
+  <p>The brain isn't one thing. Different regions do different jobs. For example, some handle basic vision (edges, colour), some handle sound, and a network called the <strong>Default Mode Network</strong> is involved in following stories, thinking about other people, and imagination.</p>
+  <p>Personality probably doesn't change how you see edges and colours, but it might change how you <em>interpret a story</em>. So we do step 3 and step 4 <strong>separately for each brain region</strong>, to see <em>where</em> a link might exist.</p>
+</section>
+
+<!-- 9 -->
+<section data-title="Our data">
+  <div class="kicker">Lesson 9</div>
+  <h2>The data we're using</h2>
+  <p>Collecting fMRI data is expensive and slow. Luckily, a large public project already did it.</p>
+  <table>
+    <tr><th></th><th>Details</th></tr>
+    <tr><td><strong>Source</strong></td><td>The <strong>Human Connectome Project (HCP)</strong>, a large, freely shared brain-imaging study of healthy young adults</td></tr>
+    <tr><td><strong>People</strong></td><td>145 adults (aged about 22–36) who have both movie fMRI and personality scores</td></tr>
+    <tr><td><strong>Scanner</strong></td><td>A very powerful <strong>7 Tesla</strong> MRI scanner (most hospital scanners are 1.5 or 3 Tesla), which gives sharper detail</td></tr>
+    <tr><td><strong>Movies</strong></td><td>4 sessions of about 15 minutes each: short clips from independent films and Hollywood movies, with short rest breaks in between</td></tr>
+    <tr><td><strong>Personality</strong></td><td>NEO-FFI questionnaire → 5 Big Five scores per person</td></tr>
+    <tr><td><strong>Size</strong></td><td>About 185 GB of brain data in total</td></tr>
+  </table>
+  <div class="figure">
+    <strong style="font-size:15px">What each person watched (about 1 hour in total)</strong>
+    <svg viewBox="0 0 700 200" role="img" aria-label="Four movie runs, each made of clips separated by rest">
+      <g id="runs"></g>
+      <g font-size="12"><rect x="430" y="182" width="14" height="12" fill="#2f6f8f"/><text x="450" y="192">movie clip</text><rect x="540" y="182" width="14" height="12" fill="#e3e1da"/><text x="560" y="192">short rest (20 s)</text></g>
+    </svg>
+    <div class="cap">Four scanning sessions ("runs") of about 15 minutes. Each run strings together several movie clips with short rests in between. Approximate layout, for illustration.</div>
+  </div>
+  <div class="figure">
+    <strong style="font-size:15px">145 people</strong>
+    <svg id="crowd" viewBox="0 0 700 150" role="img" aria-label="145 dots, one per person"></svg>
+    <div class="cap">One dot per person. Each person comes with <strong>five personality scores</strong> and <strong>one big brain table</strong> (Lesson 5).</div>
+  </div>
+  <div class="box warn"><div class="label">A detail that will matter later</div>Many people in the HCP are <strong>twins or siblings</strong>. Family members share genes and upbringing, so they may be alike in personality <em>and</em> in their brains for reasons unrelated to our question. Keep this in the back of your mind. We'll come back to it in a later tutorial.</div>
+</section>
+
+<!-- 10 -->
+<section data-title="Is it luck?">
+  <div class="kicker">Lesson 10</div>
+  <h2>How do we know a result isn't just luck?</h2>
+  <p>Imagine we find a small link: pairs alike in personality are slightly alike in the brain. Is that real, or a coincidence?</p>
+  <h3>The shuffling idea (intuition only)</h3>
+  <p>Here's a neat trick. Suppose there is <em>no</em> real link. Then it shouldn't matter which personality belongs to which brain. So we:</p>
+  <ol>
+    <li><strong>Shuffle</strong>: randomly hand each brain someone else's personality scores.</li>
+    <li>Measure the link again. Any link now is pure luck, because we broke the real connection.</li>
+    <li>Repeat thousands of times to see how big "luck links" usually get.</li>
+  </ol>
+  <div class="figure">
+    <svg viewBox="0 0 700 200" role="img" aria-label="Shuffling personalities between brains">
+      <g font-size="13" font-weight="600" text-anchor="middle"><text x="160" y="18">Real pairing</text><text x="530" y="18">After one shuffle</text></g>
+      <g id="shuf"></g>
+    </svg>
+    <div class="cap">Left: each brain keeps its own personality. Right: the personality cards are randomly reassigned, so any real connection is broken.</div>
+  </div>
+  <p>If our <strong>real</strong> link is bigger than almost all the luck links, we start to believe it's real.</p>
+  <div class="figure">
+    <svg id="nullplot" viewBox="0 0 700 250" role="img" aria-label="Histogram of links from shuffled data with the real link marked"></svg>
+    <div class="cap">Grey bars: how strong the link came out in thousands of shuffles (pure luck). Red line: the real result. The further the red line sits out in the tail, the less likely it's luck. (Illustration.)</div>
+  </div>
+  <h3>The trap of looking in many places</h3>
+  <p>Suppose you check 11 brain regions × 5 traits. That's 55 different questions. Even if nothing is real, a few will look "interesting" just by chance, the same way that if you flip a coin enough times you'll eventually get five heads in a row.</p>
+  <div class="box key"><div class="label">The lesson</div>The more places you look, the more careful you must be. Good practice is to decide your main question <strong>before</strong> looking, and to check that results <strong>repeat</strong> in new data.</div>
+  <p class="muted">We'll do all of this properly, with real numbers, in a later tutorial. For now, just the intuition.</p>
+</section>
+
+<!-- 11 -->
+<section data-title="Where the project stands">
+  <div class="kicker">Lesson 11</div>
+  <h2>Where the project stands today</h2>
+  <p>A lot of work has already been done in this folder. Here it is, translated into the ideas you just learned.</p>
+  <table>
+    <tr><th>What was done</th><th>What it means</th></tr>
+    <tr><td>Data downloaded for 145 people</td><td>Step 1 is complete.</td></tr>
+    <tr><td>Brain similarity computed for 11–12 brain regions</td><td>Step 3 was done region by region.</td></tr>
+    <tr><td>Compared with similarity on each trait</td><td>Step 4 was done for every region × trait.</td></tr>
+    <tr><td>Best result: <strong>Default Mode Network × Openness</strong></td><td>Pairs alike in Openness were <em>slightly</em> more alike in the story-processing network.</td></tr>
+  </table>
+  <div class="figure">
+    <strong style="font-size:15px">Real results so far: link with Openness, by brain region (all 145 people)</strong>
+    <svg id="realbars" viewBox="0 0 700 360" role="img" aria-label="Bar chart of the Openness link in each brain region"></svg>
+    <div class="cap">Bar length = strength of the link (a correlation, <em>r</em>; you'll learn this properly in Tutorial 4). A perfect link would be <em>r</em> = 1.0. On this scale, that bar would be over 20 times longer than the DMN bar and would run far off the page. <strong>Every bar is tiny.</strong> The Default Mode Network is the biggest, but still very small.</div>
+  </div>
+  <div class="box ok"><div class="label">What's encouraging</div>The best result makes sense. Openness is about imagination and ideas, and the Default Mode Network is involved in stories and imagination. Earlier studies using HCP data have also found Openness to be the trait most linked to brain measures.</div>
+  <div class="box warn"><div class="label">What's honest</div>The link is <strong>very small</strong>, and once you account for having tested many region–trait combinations (Lesson 10), it's <strong>not yet convincing</strong>. Results also changed from one group of 30 people to another. So right now it's a <em>promising lead</em>, not a finding.</div>
+  <p>That's exactly why this tutorial series is useful. By understanding each step deeply, you'll be able to improve the analysis and test the lead properly, rather than just re-running it.</p>
+</section>
+
+<!-- 12 -->
+<section data-title="The road ahead">
+  <div class="kicker">Lesson 12</div>
+  <h2>The road ahead</h2>
+  <p>Here's a <em>draft</em> route through the series. We'll adjust it together as we go. Each tutorial only starts when you're comfortable with the one before.</p>
+  <div class="figure"><svg id="roadmap" viewBox="0 0 700 272" role="img" aria-label="Roadmap of tutorials"></svg></div>
+  <details><summary>Same roadmap as a table</summary>
+  <table>
+    <tr><th>#</th><th>Tutorial</th><th>Main idea</th></tr>
+    <tr><td>1</td><td><strong>The big picture</strong> (this one)</td><td>What we're asking and why</td></tr>
+    <tr><td>2</td><td>Personality scores up close</td><td>Look at the actual numbers; what "similar" means for one trait</td></tr>
+    <tr><td>3</td><td>What is a similarity matrix?</td><td>A table of every pair, built by hand with 4 people, then 145</td></tr>
+    <tr><td>4</td><td>Correlation, gently</td><td>What it means for two things to "go together"</td></tr>
+    <tr><td>5</td><td>Shuffling and p-values</td><td>The luck test from Lesson 10, done for real</td></tr>
+    <tr><td>6</td><td>What's inside an fMRI file</td><td>Open one person's data and look at it</td></tr>
+    <tr><td>7</td><td>Brain regions and atlases</td><td>How we carve the brain into named areas</td></tr>
+    <tr><td>8</td><td>Brain similarity between two people</td><td>Comparing two brain signals over a movie</td></tr>
+    <tr><td>9+</td><td>Putting it together, then improving it</td><td>Full analysis, twins, confounds, checking results repeat</td></tr>
+  </table></details>
+  <p>Notice how slowly it goes: we don't touch brain data until Tutorial 6. That's deliberate. The statistical ideas are easier to learn on small, simple numbers first.</p>
+</section>
+
+<!-- 13 -->
+<section data-title="Check & reflect">
+  <div class="kicker">Lesson 13</div>
+  <h2>Check your understanding</h2>
+  <p>Try to answer each one in your own words <em>before</em> opening it.</p>
+  <details><summary>1. In one sentence, what's the project's question?</summary>Do people with similar personalities have similar brain responses when watching the same movie?</details>
+  <details><summary>2. What does fMRI actually measure?</summary>Changes in blood oxygen (the BOLD signal) that follow brain activity, about once per second, at tens of thousands of brain locations. It's slow and noisy.</details>
+  <details><summary>3. Why does everyone watch the <em>same</em> movie?</summary>So the input is identical. Then differences in brain responses must come from the people themselves, not from different stimuli.</details>
+  <details><summary>4. Why compare <em>pairs</em> of people rather than individuals?</summary>Because we don't know in advance which brain feature personality would affect. Comparing how similar two people are lets us look for a link without having to guess its exact form.</details>
+  <details><summary>5. What's the "shuffling" trick for?</summary>To see how big a link can get purely by luck, so we can judge whether our real result is unusual.</details>
+  <details><summary>6. Why might twins be a problem?</summary>Twins tend to be alike in both personality and brain for reasons like shared genes and upbringing. That can create a link that isn't really about personality shaping brain responses.</details>
+  <h3>Your turn: notes for our next session</h3>
+  <p>Write down anything that felt unclear, or any question this raised. Bring it to me and we'll refine this tutorial before moving to Tutorial 2. (Notes are saved in this browser only.)</p>
+  <textarea id="notes" placeholder="e.g. I'm not sure why blood flow is related to brain activity…"></textarea>
+  <div class="box ok" style="margin-top:22px"><div class="label">You've finished Tutorial 1</div>If you can explain Lessons 2, 6 and 7 to a friend without looking, you're ready for Tutorial 2.</div>
+</section>
+
+<div class="navbtns"><button id="prev">← Previous</button><button id="next" class="primary">Next →</button></div>
+</main>
+</div>
+
+<script>
+(function(){
+  const secs=[...document.querySelectorAll("section")];
+  const tabs=document.getElementById("tabs");
+  const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+  const KEY="fmri-tut1-";
+  let seen=new Set(JSON.parse(store.get(KEY+"seen")||"[]"));
+  secs.forEach((s,i)=>{
+    const b=document.createElement("button");b.className="tab";
+    b.innerHTML=`<span class="num">${i+1}</span><span>${s.dataset.title}</span>`;
+    b.onclick=()=>show(i);tabs.appendChild(b);
+  });
+  const btns=[...tabs.children];
+  let cur=0;
+  function show(i){
+    cur=Math.max(0,Math.min(secs.length-1,i));
+    secs.forEach((s,j)=>s.classList.toggle("active",j===cur));
+    btns.forEach((b,j)=>{b.classList.toggle("active",j===cur);b.classList.toggle("done",seen.has(j)&&j!==cur)});
+    seen.add(cur);store.set(KEY+"seen",JSON.stringify([...seen]));store.set(KEY+"cur",cur);
+    document.getElementById("prev").disabled=cur===0;
+    const n=document.getElementById("next");n.disabled=cur===secs.length-1;
+    document.getElementById("pbar").style.width=(seen.size/secs.length*100)+"%";
+    document.getElementById("ptext").textContent=`Lesson ${cur+1} of ${secs.length} · ${seen.size} visited`;
+    window.scrollTo(0,0);
+  }
+  document.getElementById("prev").onclick=()=>show(cur-1);
+  document.getElementById("next").onclick=()=>show(cur+1);
+  document.addEventListener("keydown",e=>{if(e.target.tagName==="TEXTAREA")return;if(e.key==="ArrowRight")show(cur+1);if(e.key==="ArrowLeft")show(cur-1)});
+  const notes=document.getElementById("notes");notes.value=store.get(KEY+"notes")||"";notes.oninput=()=>store.set(KEY+"notes",notes.value);
+  show(parseInt(store.get(KEY+"cur")||"0",10)||0);
+
+  // ---- Toy pairs demo (made-up data) ----
+  const T=60; let seed=7; const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647-.5};
+  const smooth=a=>a.map((_,i)=>(a[Math.max(0,i-1)]+a[i]*2+a[Math.min(a.length-1,i+1)])/4);
+  const series=()=>smooth(smooth(Array.from({length:T},()=>rnd()*2)));
+  const movie=series(), openStyle=series(), closedStyle=series();
+  const P=[
+    {name:"Ana",o:44,desc:"very open",mix:openStyle,col:"#c8553d"},
+    {name:"Ben",o:38,desc:"very open",mix:openStyle,col:"#e07b5f"},
+    {name:"Cara",o:23,desc:"less open",mix:closedStyle,col:"#2f6f8f"},
+    {name:"Dev",o:15,desc:"less open",mix:closedStyle,col:"#5b98b5"}];
+  P.forEach(p=>{const own=series();p.sig=movie.map((m,i)=>0.8*m+1.1*p.mix[i]+0.45*own[i])});
+  const corr=(a,b)=>{const ma=a.reduce((s,x)=>s+x)/a.length,mb=b.reduce((s,x)=>s+x)/b.length;let n=0,da=0,db=0;for(let i=0;i<a.length;i++){n+=(a[i]-ma)*(b[i]-mb);da+=(a[i]-ma)**2;db+=(b[i]-mb)**2}return n/Math.sqrt(da*db)};
+  const box=document.getElementById("people"),svg=document.getElementById("sig");let sel=[];
+  P.forEach((p,i)=>{const b=document.createElement("button");b.className="person";b.innerHTML=`<span style="color:${p.col}">●</span> <b>${p.name}</b><small>Openness ${p.o} · ${p.desc}</small>`;b.onclick=()=>{sel=sel.includes(i)?sel.filter(x=>x!==i):[...sel.slice(-1),i];draw()};box.appendChild(b)});
+  function draw(){
+    [...box.children].forEach((b,i)=>b.classList.toggle("sel",sel.includes(i)));
+    const W=700,H=230,top=12,rowH=52;let s=`<text x="0" y="226" font-size="11" fill="#888">time during the movie →</text>`;
+    P.forEach((p,k)=>{const y0=top+k*rowH+rowH/2,on=!sel.length||sel.includes(k);
+      const pts=p.sig.map((v,i)=>`${70+i*(W-80)/(T-1)},${y0-v*14}`).join(" ");
+      s+=`<text x="0" y="${y0+4}" font-size="13" fill="${on?"#333":"#bbb"}" font-weight="${sel.includes(k)?700:400}">${p.name}</text><polyline points="${pts}" fill="none" stroke="${p.col}" stroke-width="${sel.includes(k)?3:1.8}" opacity="${on?1:.18}"/>`});
+    svg.innerHTML=s;
+    const v1=document.getElementById("v1"),v2=document.getElementById("v2"),m1=document.getElementById("m1"),m2=document.getElementById("m2");
+    if(sel.length<2){v1.textContent=v2.textContent=sel.length?"pick one more person":"pick two people";m1.style.width=m2.style.width="0";return}
+    const [a,b]=sel.map(i=>P[i]);const d=Math.abs(a.o-b.o),ps=1-d/32,bs=corr(a.sig,b.sig);
+    m1.style.width=Math.max(4,ps*100)+"%";v1.textContent=`scores differ by ${d} points → ${ps>.7?"very alike":ps>.4?"somewhat alike":"quite different"}`;
+    m2.style.width=Math.max(4,((bs+1)/2)*100)+"%";v2.textContent=`signals move together: ${bs>.75?"a lot":bs>.5?"moderately":"less"} (r = ${bs.toFixed(2)})`;
+    drawPairs();
+  }
+  const NS=s=>s; // helper for readability
+
+  // Lesson 7: pair scatter (live from toy data)
+  function drawPairs(){
+    const el=document.getElementById("pairplot");const L=80,R=660,Tp=20,B=250;
+    const pairs=[];for(let i=0;i<4;i++)for(let j=i+1;j<4;j++)pairs.push({i,j,x:1-Math.abs(P[i].o-P[j].o)/32,y:corr(P[i].sig,P[j].sig)});
+    const ys=pairs.map(p=>p.y),ymin=Math.min(...ys)-.08,ymax=Math.max(...ys)+.08;
+    const X=v=>L+(v-0)/(1.05)*(R-L), Y=v=>B-(v-ymin)/(ymax-ymin)*(B-Tp);
+    let s=`<line x1="${L}" y1="${B}" x2="${R}" y2="${B}" stroke="#999"/><line x1="${L}" y1="${Tp}" x2="${L}" y2="${B}" stroke="#999"/>
+      <text x="${(L+R)/2}" y="${B+32}" text-anchor="middle" font-size="13" fill="#555">alike in personality →</text>
+      <text x="22" y="${(Tp+B)/2}" text-anchor="middle" font-size="13" fill="#555" transform="rotate(-90 22 ${(Tp+B)/2})">alike in brain →</text>`;
+    pairs.forEach(p=>{const a=P[p.i],b=P[p.j],on=sel.length===2&&sel.includes(p.i)&&sel.includes(p.j);
+      s+=`<circle cx="${X(p.x)}" cy="${Y(p.y)}" r="${on?13:10}" fill="${a.col}" stroke="${on?"#1f2328":"#fff"}" stroke-width="${on?3:2}"/>
+      <circle cx="${X(p.x)+9}" cy="${Y(p.y)}" r="${on?13:10}" fill="${b.col}" stroke="${on?"#1f2328":"#fff"}" stroke-width="${on?3:2}"/>
+      <text x="${X(p.x)+26}" y="${Y(p.y)+4+({"01":-12,"23":14,"02":10,"03":-9,"12":-9,"13":10})[""+p.i+p.j]}" font-size="12" fill="#333">${a.name} & ${b.name}</text>`});
+    el.innerHTML=s;
+  }
+  draw();
+
+  // Lesson 5: heat table
+  (function(){let s="";const rows=18,cols=46,w=460/cols,h=160/rows;let sd=3;const r=()=>{sd=(sd*16807)%2147483647;return sd/2147483647};
+    for(let i=0;i<rows;i++){let v=0;for(let j=0;j<cols;j++){v=.7*v+.3*(r()*2-1)+.25*Math.sin(j/4+i);const t=Math.max(-1,Math.min(1,v*1.6));
+      const c=t<0?`rgb(${Math.round(244+(47-244)*-t)},${Math.round(241+(111-241)*-t)},${Math.round(234+(143-234)*-t)})`:`rgb(${Math.round(244+(200-244)*t)},${Math.round(241+(85-241)*t)},${Math.round(234+(61-234)*t)})`;
+      s+=`<rect x="${120+j*w}" y="${20+i*h}" width="${w+.5}" height="${h+.5}" fill="${c}"/>`}}
+    document.getElementById("heat").innerHTML=s})();
+
+  // Lesson 9: runs and crowd
+  (function(){const clips=[[230,200,190,180,84],[250,230,190,84],[200,190,220,150,84],[260,240,200,84]];let s="";const sc=500/990;
+    clips.forEach((run,k)=>{const y=20+k*40;let x=110;s+=`<text x="10" y="${y+17}" font-size="13" font-weight="600">Run ${k+1}</text>`;
+      run.forEach((d,m)=>{s+=`<rect x="${x}" y="${y}" width="${d*sc}" height="24" rx="3" fill="${m===run.length-1?"#5b98b5":"#2f6f8f"}"/>`;x+=d*sc;
+        if(m<run.length-1){s+=`<rect x="${x}" y="${y}" width="${20*sc+3}" height="24" fill="#e3e1da"/>`;x+=20*sc+3}});
+      s+=`<text x="${x+8}" y="${y+17}" font-size="12" fill="#777">≈15 min</text>`});
+    document.getElementById("runs").innerHTML=s;
+    let c="";for(let i=0;i<145;i++){const col=i%29,row=Math.floor(i/29);c+=`<circle cx="${20+col*23.5}" cy="${20+row*26}" r="8" fill="${["#c8553d","#2f6f8f","#3c7a4d","#b08a2e","#7a5c99"][i%5]}" opacity=".8"/>`}
+    document.getElementById("crowd").innerHTML=c})();
+
+  // Lesson 10: shuffle and null histogram
+  (function(){const names=["Ana","Ben","Cara","Dev"],cols=["#c8553d","#e07b5f","#2f6f8f","#5b98b5"],perm=[2,0,3,1];let s="";
+    const side=(x0,map)=>{names.forEach((n,i)=>{const y=40+i*38;
+      s+=`<rect x="${x0}" y="${y}" width="80" height="28" rx="6" fill="#e6f0f4" stroke="#a9c8d6"/><text x="${x0+40}" y="${y+19}" font-size="12" text-anchor="middle">🧠 ${n}</text>`;
+      const pi=map[i],y2=40+i*38;s+=`<line x1="${x0+82}" y1="${y+14}" x2="${x0+148}" y2="${y2+14}" stroke="#bbb" stroke-width="1.5"/>`;
+      s+=`<rect x="${x0+150}" y="${y2}" width="100" height="28" rx="6" fill="#fbeae5" stroke="${cols[pi]}" stroke-width="2"/><text x="${x0+200}" y="${y2+19}" font-size="12" text-anchor="middle">${names[pi]}'s scores</text>`})};
+    side(35,[0,1,2,3]);side(405,perm);
+    s+=`<text x="350" y="110" font-size="28" text-anchor="middle" fill="#9aa1a8">⇄</text>`;
+    document.getElementById("shuf").innerHTML=s;
+    // null histogram
+    let sd=11;const r=()=>{sd=(sd*16807)%2147483647;return sd/2147483647};const g=()=>{let u=0;for(let k=0;k<6;k++)u+=r();return (u-3)/Math.sqrt(.5)};
+    const vals=Array.from({length:5000},()=>g()*.018),bins=new Array(40).fill(0),lo=-.07,hi=.07;
+    vals.forEach(v=>{const b=Math.floor((v-lo)/(hi-lo)*40);if(b>=0&&b<40)bins[b]++});const mx=Math.max(...bins);
+    const L=60,R=670,B=200,Tp=20,X=v=>L+(v-lo)/(hi-lo)*(R-L);let h=`<line x1="${L}" y1="${B}" x2="${R}" y2="${B}" stroke="#999"/>`;
+    bins.forEach((c,i)=>{const bh=c/mx*(B-Tp-10);h+=`<rect x="${L+i*(R-L)/40+1}" y="${B-bh}" width="${(R-L)/40-2}" height="${bh}" fill="#cfcbc1"/>`});
+    h+=`<line x1="${X(.046)}" y1="${Tp}" x2="${X(.046)}" y2="${B}" stroke="#c8553d" stroke-width="3"/><text x="${X(.046)+6}" y="${Tp+14}" font-size="13" fill="#c8553d" font-weight="600">real result</text>`;
+    h+=`<text x="${X(-.045)}" y="${B-70}" font-size="12" fill="#777" text-anchor="middle">luck links</text>`;
+    [-.06,-.03,0,.03,.06].forEach(t=>h+=`<text x="${X(t)}" y="${B+18}" font-size="11" fill="#888" text-anchor="middle">${t.toFixed(2)}</text>`);
+    h+=`<text x="${(L+R)/2}" y="${B+40}" font-size="13" fill="#555" text-anchor="middle">strength of link →</text>`;
+    document.getElementById("nullplot").innerHTML=h})();
+
+  // Lesson 11: real Openness results (n=145, from results/is_rsa_pertrait_results.csv)
+  (function(){const d=[["Default Mode Network",.0462],["Striatum",.0385],["Frontoparietal",.0145],["Auditory cortex",.0090],["Early visual cortex",.0086],["Orbitofrontal cortex",.0075],["Prefrontal cortex",.0024],["Thalamus (L)",-.0102],["Salience network",-.0105],["Hippocampus",-.0151],["Amygdala",-.0274]];
+    const Z=470,k=4000;let s=`<line x1="${Z}" y1="10" x2="${Z}" y2="${d.length*28+14}" stroke="#999"/>`;
+    d.forEach(([n,r],i)=>{const y=14+i*28,w=r*k;s+=`<text x="${Z-260}" y="${y+14}" font-size="13" text-anchor="end" font-weight="${i===0?700:400}">${n}</text>`;
+      s+=`<rect x="${w<0?Z+w:Z}" y="${y}" width="${Math.abs(w)}" height="18" rx="3" fill="${i===0?"#c8553d":"#a9b4bc"}"/><text x="${w<0?Z+w-6:Z+w+6}" y="${y+14}" font-size="12" fill="#555" text-anchor="${w<0?"end":"start"}">${r.toFixed(3)}</text>`});
+    const yb=d.length*28+40;s+=`<text x="${Z}" y="${yb}" font-size="12" fill="#777" text-anchor="middle">0 (no link)</text><text x="${Z+200}" y="${yb}" font-size="12" fill="#777" text-anchor="middle">0.05</text><text x="${Z-200}" y="${yb}" font-size="12" fill="#777" text-anchor="middle">−0.05</text>`;
+    s+=`<line x1="${Z+200}" y1="10" x2="${Z+200}" y2="${d.length*28+14}" stroke="#e3e1da" stroke-dasharray="4 3"/><line x1="${Z-200}" y1="10" x2="${Z-200}" y2="${d.length*28+14}" stroke="#e3e1da" stroke-dasharray="4 3"/>`;
+    document.getElementById("realbars").innerHTML=s})();
+
+  // Lesson 12: roadmap
+  (function(){const st=[["1","Big picture",0],["2","Personality scores",1],["3","Similarity matrix",1],["4","Correlation",1],["5","Shuffling & p-values",1],["6","Inside an fMRI file",2],["7","Brain regions",2],["8","Brain similarity",2],["9+","Full analysis & fixes",3]];
+    const col=["#c8553d","#b08a2e","#2f6f8f","#3c7a4d"];const pts=st.map((_,i)=>{const row=i<5?0:1;const idx=row?8-i:i;return [70+idx*140,row?185:65]});
+    let s=`<path d="M${pts.slice(0,5).map(p=>p.join(" ")).join(" L")}" fill="none" stroke="#d6d2c6" stroke-width="6"/><path d="M${pts.slice(5).map(p=>p.join(" ")).join(" L")}" fill="none" stroke="#d6d2c6" stroke-width="6"/>`;
+    s+=`<path d="M630 65 C 690 65, 690 185, 630 185" fill="none" stroke="#d6d2c6" stroke-width="6"/>`;
+    st.forEach(([n,t,g],i)=>{const [x,y]=pts[i];s+=`<circle cx="${x}" cy="${y}" r="${i===0?22:18}" fill="${col[g]}" stroke="#fff" stroke-width="3"/><text x="${x}" y="${y+5}" font-size="14" fill="#fff" font-weight="700" text-anchor="middle">${n}</text><text x="${x}" y="${y+(y<100?-30:40)}" font-size="12.5" text-anchor="middle">${t}</text>`});
+    const lg=[["Ideas",0],["Statistics on simple numbers",1],["Brain data",2],["Putting it together",3]];const lx=[30,110,320,420];lg.forEach(([t,g],i)=>s+=`<circle cx="${lx[i]}" cy="258" r="6" fill="${col[g]}"/><text x="${lx[i]+12}" y="262" font-size="12" fill="#555">${t}</text>`);
+    s+=`<text x="70" y="20" font-size="12" fill="#c8553d" text-anchor="middle" font-weight="700">you are here ↓</text>`;
+    document.getElementById("roadmap").innerHTML=s})();
+})();
+</script>
+</body>
+</html>
